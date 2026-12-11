@@ -1,0 +1,10 @@
+
+services:
+  - type: web
+    name: ai-clipper
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    
