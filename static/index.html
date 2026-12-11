@@ -1,0 +1,23 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI Clipper</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0d1117;color:#f2f4f8;font:15px system-ui}main{max-width:720px;margin:auto;padding:22px 16px 50px}.tag{color:#80d6bd;font-size:12px;letter-spacing:2px;font-weight:700}h1{font-size:32px;margin:8px 0}p{color:#aab4c3;line-height:1.5}.panel{background:#171e29;border:1px solid #2b3545;border-radius:16px;padding:17px;margin:16px 0}label{display:block;font-weight:650;margin:13px 0 7px}input,select{width:100%;padding:13px;border-radius:10px;border:1px solid #38465b;background:#0e1520;color:white}button{width:100%;border:0;border-radius:11px;background:#65d6b2;color:#07150f;padding:15px;font-weight:800;font-size:16px;margin-top:18px}small{color:#9aa8ba}.result{border-top:1px solid #344052;padding:14px 0}.result a{color:#79dfc1}.muted{font-size:12px;color:#9ba8b8}#status{white-space:pre-wrap;color:#9fe4cf;margin-top:12px}
+</style></head><body><main><div class="tag">AUTOMATIC HIGHLIGHT DETECTION · V1</div><h1>AI CLIPPER</h1><p>Masukkan video. AI menganalisis adegan dan memilih momen yang berpotensi jadi Shorts, lalu memotongnya otomatis.</p>
+<div class="panel">
+<label>Upload video (MP4/MOV)</label><input id="file" type="file" accept="video/*">
+<label>Atau tempel link YouTube/TikTok</label><input id="url" type="url" placeholder="https://...">
+<label>Gemini API Key</label><input id="key" type="password" placeholder="Tempel API key Gemini"><small>Key hanya dikirim ke backend milikmu saat proses. Jangan bagikan ke orang lain.</small>
+<label>Jumlah klip</label><select id="count"><option value="3">3 klip</option><option value="5">5 klip</option><option value="1">1 klip terbaik</option></select>
+<label>Format hasil</label><select id="aspect"><option value="9:16">Vertikal 9:16 (Shorts)</option><option value="16:9">Horizontal 16:9</option></select>
+<button id="go">ANALISIS & POTONG OTOMATIS</button><div id="status"></div>
+</div><div class="panel"><b>Hasil analisis</b><div id="results"><p class="muted">Klip hasil analisis akan muncul di sini.</p></div></div>
+<p class="muted">V1 membutuhkan server dengan FFmpeg, yt-dlp, dan koneksi Gemini API. Gunakan hanya video yang kamu miliki atau punya izin untuk digunakan. Pemilihan AI tidak menjamin viral atau bebas hak cipta.</p>
+</main><script>
+const $=id=>document.getElementById(id);
+$("go").onclick=async()=>{const f=$("file").files[0],u=$("url").value.trim(),k=$("key").value.trim();if(!f&&!u){$("status").textContent="Pilih file atau masukkan link.";return}if(!k){$("status").textContent="Masukkan Gemini API Key.";return}
+const fd=new FormData();if(f)fd.append("file",f);fd.append("url",u);fd.append("api_key",k);fd.append("clip_count",$("count").value);fd.append("aspect",$("aspect").value);
+$("go").disabled=true;$("status").textContent="Sedang menganalisis frame dan memilih momen. Tunggu; video panjang bisa membutuhkan waktu."; $("results").innerHTML="";
+try{const r=await fetch("/api/analyze",{method:"POST",body:fd});const d=await r.json();if(!r.ok)throw Error(d.detail||"Proses gagal");$("status").textContent=`Selesai. Durasi sumber: ${d.duration.toFixed(1)} detik.`;$("results").innerHTML=d.clips.map((c,i)=>`<div class="result"><b>Klip ${i+1}: ${esc(c.title)}</b><p>${c.start.toFixed(1)}s – ${c.end.toFixed(1)}s · ${(c.end-c.start).toFixed(1)} detik</p><p>${esc(c.reason)}</p><a href="${c.file}" download>Download MP4</a></div>`).join("")}catch(e){$("status").textContent="Gagal: "+e.message}finally{$("go").disabled=false}};
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+</script></body></html>
+
+  
